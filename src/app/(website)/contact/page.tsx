@@ -4,9 +4,10 @@ import { Metadata } from "next";
 
 import React from "react";
 export const metadata: Metadata = {
-	title: "Contact | Karan Kowshik",
+	title: "Contact",
 	description:
 		"Get in touch with Karan Kowshik to discuss your project, collaboration, or any other queries. Let's bring your ideas to life.",
+	alternates: { canonical: "/contact" },
 };
 const page = () => {
 	return (
