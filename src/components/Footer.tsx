@@ -24,9 +24,9 @@ const Footer = () => {
 			<div className="w-full bg-neutral-100 dark:bg-neutral-900 py-24 px-8">
 				<div className="grid grid-cols-12 gap-y-8 container">
 					<div className="lg:col-span-8 col-span-12 lg:col-start-2">
-						<h1 className="text-5.5xl font-semibold">
+						<h2 className="text-5.5xl font-semibold">
 							{footer.heading}
-						</h1>
+						</h2>
 						<Button className="mt-14" to="/contact">
 							{common.startAProject}
 						</Button>
@@ -64,9 +64,9 @@ const Footer = () => {
 					<div className="col-span-12 lg:col-span-3 flex flex-col gap-6">
 						{stats.map(stat => (
 							<div key={stat.title}>
-								<h1 className="text-5.5xl font-bold">
+								<p className="text-5.5xl font-bold">
 									{stat.title}
-								</h1>
+								</p>
 								<p className="text-lg">{stat.description}</p>
 							</div>
 						))}

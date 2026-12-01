@@ -7,6 +7,11 @@ import TestimonialsSection from "@/components/HomePage/TestimonailsSection";
 import ProjectList from "@/components/ProjectList";
 import { Projects, Testimonials } from "@/utils/types";
 import { client } from "sanity/lib/client";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+	alternates: { canonical: "/" },
+};
 
 export default async function Home() {
 	const projects = await client.fetch<Projects[]>(`

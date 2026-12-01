@@ -5,7 +5,9 @@ import { cache } from "react";
 import { client } from "sanity/lib/client";
 import { PortableText, PortableTextReactComponents } from "@portabletext/react";
 import Image from "next/image";
-import { urlForImage } from "sanity/lib/image";
+import { imageBuilder, urlForImage } from "sanity/lib/image";
+import { Metadata } from "next";
+import { defaultOgImage, siteName, stripSiteName } from "@/utils/seo";
 import BulletPoint from "@/assets/BulletPoint";
 import ChevronUp from "@/assets/ChevronUp";
 type Props = {
@@ -14,7 +16,7 @@ type Props = {
 const getProjectDetails = cache(async (slug: string) => {
 	const projects = await client.fetch<Projects>(
 		`
-		*[_type == "projects" && slug.current == "${slug}"][0]{
+		*[_type == "projects" && slug.current == $slug][0]{
 			_id,
 			name,
 			caseStudyTitle,
@@ -29,17 +31,45 @@ const getProjectDetails = cache(async (slug: string) => {
 			content,
 			seo,
 		}
-	`
+	`,
+		{ slug }
 	);
 	return projects;
 });
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	const project = await getProjectDetails(params.slug);
+	if (!project) return {};
+	const title = stripSiteName(project.seo?.seoTitle || project.name);
+	const description = project.seo?.seoDescription || project.titleSummary;
+	const path = `/projects/${params.slug}`;
+	const ogImage = project.featureImage
+		? imageBuilder
+				.image(project.featureImage)
+				.width(1200)
+				.height(630)
+				.fit("crop")
+				.auto("format")
+				.url()
+		: defaultOgImage;
 	return {
-		title: `${project?.seo?.seoTitle ?? project?.name} | Karan Kowshik`,
-		description: project?.seo?.seoDescription ?? project?.titleSummary,
-		keywords: project?.seo?.seoKeywords ?? "",
+		title,
+		description,
+		alternates: { canonical: path },
+		openGraph: {
+			type: "article",
+			siteName,
+			url: path,
+			title,
+			description,
+			images: [{ url: ogImage, width: 1200, height: 630, alt: project.name }],
+		},
+		twitter: {
+			card: "summary_large_image",
+			title,
+			description,
+			images: [ogImage],
+		},
 	};
 }
 
